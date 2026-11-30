@@ -26,3 +26,13 @@ keywords:
   - FineWeb-Edu
   - distributed training
   - language-model pretraining
+
+references:
+  - type: dataset
+    title: "FineWeb-Edu | 9.95B GPT-2 Token Shards"
+    authors:
+      - family-names: "Chanana"
+        given-names: "Naman"
+    year: 2026
+    doi: "10.34740/kaggle/dsv/23169923"
+    url: "https://www.kaggle.com/datasets/namanchanana/fineweb"

@@ -29,15 +29,15 @@ It includes:
 
 The default full configuration follows GPT-2 124M:
 
-| Component | Value |
-|---|---:|
-| Layers | 12 |
-| Attention heads | 12 |
-| Embedding dimension | 768 |
-| Context length | 1024 |
-| Vocabulary size | 50,257 |
-| Architecture | Decoder-only Transformer |
-| Objective | Next-token prediction |
+| Component           |                    Value |
+| ------------------- | -----------------------: |
+| Layers              |                       12 |
+| Attention heads     |                       12 |
+| Embedding dimension |                      768 |
+| Context length      |                     1024 |
+| Vocabulary size     |                   50,257 |
+| Architecture        | Decoder-only Transformer |
+| Objective           |    Next-token prediction |
 
 The reusable model implementation lives in:
 
@@ -51,17 +51,17 @@ The accompanying Kaggle dataset contains approximately **9.95 billion GPT-2 BPE 
 
 ### Audited dataset statistics
 
-| Property | Value |
-|---|---:|
-| Total tokens | 9,953,989,344 |
-| Storage | 19.908 GB |
-| Files | 100 `.npy` shards |
-| Training shards | 99 |
-| Validation shards | 1 |
-| Storage dtype | `uint16` |
-| Token ID range | 0–50256 |
-| EOS token | 50256 |
-| Typical shard | 100M tokens |
+| Property          |             Value |
+| ----------------- | ----------------: |
+| Total tokens      |     9,953,989,344 |
+| Storage           |         19.908 GB |
+| Files             | 100 `.npy` shards |
+| Training shards   |                99 |
+| Validation shards |                 1 |
+| Storage dtype     |          `uint16` |
+| Token ID range    |           0–50256 |
+| EOS token         |             50256 |
+| Typical shard     |       100M tokens |
 
 Dataset:
 
@@ -246,6 +246,8 @@ The purpose is to provide a transparent and reproducible implementation of the a
 
 https://www.kaggle.com/datasets/namanchanana/fineweb
 
+**Dataset DOI:** https://doi.org/10.34740/kaggle/dsv/23169923
+
 ### Dataset exploration notebook
 
 **FineWeb-Edu 9.95B | GPT-2 Token Shard Explorer**
@@ -256,7 +258,7 @@ The companion Kaggle notebook demonstrates shard auditing, GPT-2 decoding, EOS b
 
 ### GPT-2
 
-Radford et al., *Language Models are Unsupervised Multitask Learners*.
+Radford et al., _Language Models are Unsupervised Multitask Learners_.
 
 https://openai.com/research/better-language-models
 
