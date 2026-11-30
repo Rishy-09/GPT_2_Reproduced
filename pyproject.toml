@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpt2-reproduced"
+version = "1.0.0"
+description = "Educational GPT-2 reproduction with FineWeb-Edu preprocessing and training infrastructure."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+
+authors = [
+    {name = "Naman Chanana"}
+]
+
+dependencies = [
+    "torch",
+    "numpy",
+    "tiktoken",
+    "tqdm",
+    "requests"
+]
+
+[project.optional-dependencies]
+training = [
+    "wandb"
+]
+
+evaluation = [
+    "transformers"
+]
+
+data = [
+    "datasets"
+]
+
+dev = [
+    "pytest"
+]
+
+[project.urls]
+Repository = "https://github.com/Rishy-09/GPT_2_Reproduced"
+Dataset = "https://www.kaggle.com/datasets/namanchanana/fineweb"
+
+[tool.setuptools.packages.find]
+include = [
+    "gpt2_reproduced*",
+    "training*",
+    "evaluation*",
+    "data*"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

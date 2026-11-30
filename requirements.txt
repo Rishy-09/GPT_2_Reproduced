@@ -1,7 +1,8 @@
 torch
 numpy
-transformers
-datasets
 tiktoken
 tqdm
 requests
+transformers
+datasets
+wandb
