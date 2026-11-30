@@ -41,3 +41,27 @@ checkpoints/
 # Hugging Face / dataset caches
 .cache/
 huggingface/
+
+
+# Model checkpoints and weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Large tokenized datasets
+*.npy
+*.bin
+
+# Test / tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Weights & Biases
+wandb/

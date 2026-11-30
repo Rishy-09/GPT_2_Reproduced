@@ -1,186 +1,289 @@
-# GPT-2 (124M) — Rebuilt from Scratch GPT-2
+# GPT-2 Reproduced
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![PyTorch](https://img.shields.io/badge/PyTorch-GPT--2-EE4C2C?logo=pytorch)
-![Model](https://img.shields.io/badge/Model-GPT--2%20124M-purple)
-![Dataset](https://img.shields.io/badge/Dataset-FineWeb--Edu-yellow)
-![Training](https://img.shields.io/badge/Training-DDP%20%7C%20BF16-blueviolet)
-![License](https://img.shields.io/badge/License-MIT-green)
+An educational implementation of the **GPT-2 124M architecture**, with FineWeb-Edu preprocessing, sharded data loading, distributed-training infrastructure, and HellaSwag evaluation.
 
+> **Project status:** Training infrastructure and model implementation are complete and testable. This repository does **not** currently publish a fully trained GPT-2 checkpoint.
 
-A **minimal**, **high-performance**, and **fully functional** reproduction of GPT-2 (124M parameters) implemented in **PyTorch**, inspired by Karpathy’s *“Let’s Build GPT”*.
+## Overview
 
-Engineered with **modern optimizations**:
-Flash Attention | `torch.compile()` | BF16 Mixed Precision | Fused AdamW | Efficient Sharded Data Loading
+This project explores the engineering behind GPT-2-style autoregressive language models rather than wrapping a pretrained model.
 
-> This repository uses GitHub Actions for automated CI checks on every push and pull request.
+It includes:
 
----
+- GPT-2 124M-style Transformer architecture
+- causal self-attention using PyTorch SDPA
+- tied token-embedding / language-model-head weights
+- GPT-2 BPE tokenization
+- FineWeb-Edu preprocessing
+- memory-mapped NumPy token shards
+- distributed data-parallel training support
+- gradient accumulation
+- mixed-precision training
+- cosine learning-rate decay
+- checkpoint/resume support
+- validation-loss monitoring
+- HellaSwag evaluation
+- lightweight CPU model tests
 
-## Why This Repo Exists
+## Architecture
 
-GPT-2 is still the **sweet spot** for:
+The default full configuration follows GPT-2 124M:
 
-* Learning LLM internals **without drowning in 1B+ parameters**
-* Training on consumer hardware or Kaggle GPUs
-* Experimenting with performance tricks used in modern GPT models
+| Component | Value |
+|---|---:|
+| Layers | 12 |
+| Attention heads | 12 |
+| Embedding dimension | 768 |
+| Context length | 1024 |
+| Vocabulary size | 50,257 |
+| Architecture | Decoder-only Transformer |
+| Objective | Next-token prediction |
 
-This codebase:
+The reusable model implementation lives in:
 
-* **Faithfully reproduces GPT-2 architecture**
-* **Trains faster** & **uses less memory**
-* Enables **hands-on research** and **model extension**
-
----
-
-## Architecture & Implementation Choices
-
-| Feature                      | What It Means                        | Why It Matters                                    |
-| ---------------------------- | ------------------------------------ | ------------------------------------------------- |
-| **Decoder-Only Transformer** | No encoder / cross-attention         | Standard for generative LLMs                      |
-| **Pre-LayerNorm**            | Normalize before attention & MLP     | Better gradient flow, stabilizes deep networks    |
-| **Weight Tying**             | Token embeddings = output projection | Fewer parameters, improved coherence              |
-| **GPT-2 Init**               | Normal(0, 0.02)                      | Correct loss scaling at start of training (~10.8) |
-| **Residual Scaling**         | Each block scaled by 1/√(2L)         | Avoids variance blow-up                           |
-| **Flash Attention**          | `scaled_dot_product_attention`       | Huge speed + memory savings                       |
-| **torch.compile()**          | Kernel fusion & runtime optimization | Up to **2.3× acceleration**                       |
-| **BF16 Training**            | Autocast, no GradScaler              | Faster + cheaper training with stable numerics    |
-| **Fused AdamW**              | Single-kernel optimizer              | Better GPU utilization                            |
-| **Cosine LR + Warm-up**      | Proven stable LLM training schedule  | Prevents collapse early in training               |
-
-> ⚠️ First loss should ≈ **10.8**
-> (i.e., `-ln(1 / vocab_size)` with vocab=50257).
-> Anything else? Something’s wrong.
-
----
-
-## Project Structure
-
-```
-/
-├── train_gpt2.py      # GPT-2 model + training loop w/ optimizations
-├── fineweb.py         # Tokenize + shard FineWeb-Edu dataset
-├── out/               # Saved checkpoints
-│   └── out_ckpt.pt    # Trained model weights (Git LFS)
-└── README.md          # You're reading it!
+```text
+gpt2_reproduced/model.py
 ```
 
----
+## FineWeb-Edu dataset
 
-## Setup
+The accompanying Kaggle dataset contains approximately **9.95 billion GPT-2 BPE tokens** derived from FineWeb-Edu.
 
-### 1️⃣ Install Dependencies
+### Audited dataset statistics
+
+| Property | Value |
+|---|---:|
+| Total tokens | 9,953,989,344 |
+| Storage | 19.908 GB |
+| Files | 100 `.npy` shards |
+| Training shards | 99 |
+| Validation shards | 1 |
+| Storage dtype | `uint16` |
+| Token ID range | 0–50256 |
+| EOS token | 50256 |
+| Typical shard | 100M tokens |
+
+Dataset:
+
+https://www.kaggle.com/datasets/namanchanana/fineweb
+
+The shards are designed for memory-mapped loading, so experiments do not need to load the entire ~20 GB corpus into RAM.
+
+## Repository structure
+
+```text
+GPT_2_Reproduced/
+├── gpt2_reproduced/
+│   ├── __init__.py
+│   └── model.py
+│
+├── data/
+│   ├── __init__.py
+│   └── prepare_fineweb.py
+│
+├── training/
+│   ├── __init__.py
+│   └── train_gpt2.py
+│
+├── evaluation/
+│   ├── __init__.py
+│   └── hellaswag.py
+│
+├── tests/
+│   └── test_model.py
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── NOTICE.md
+├── CITATION.cff
+├── LICENSE
+├── pyproject.toml
+├── requirements.txt
+└── README.md
+```
+
+## Installation
+
+Clone the repository:
 
 ```bash
-pip install torch numpy transformers datasets tiktoken tqdm requests
+git clone https://github.com/Rishy-09/GPT_2_Reproduced.git
+cd GPT_2_Reproduced
 ```
 
-### 2️⃣ Enable Git LFS
+For the reusable model and tests:
 
 ```bash
-git lfs install
-git lfs track "*.pt"
+pip install -e ".[dev]"
 ```
 
----
-
-## Dataset — FineWeb-Edu
-
-A high-quality web-scale dataset curated for LLM training.
-
-### Run Data Preprocessing
+For the complete training/data/evaluation environment:
 
 ```bash
-python fineweb.py
+pip install -r requirements.txt
 ```
 
-This creates a folder:
+## Quick model check
 
-```
-fineweb/
- ├── edufineweb_train_000001.bin
- ├── ...
-```
-
-> Each shard ≈ 100M tokens — efficient streaming for long training runs.
-
----
-
-## Training the Model
-
-Default configuration:
-**12 layers | 12 heads | 768 hidden dim | ~124M params**
-
-### Standard Single-GPU Training
-
-```bash
-python train_gpt2.py
-```
-
-### Unlock Max Performance
-
-(Toggle inside script or via CLI)
-
-| Feature               | CLI Example            |
-| --------------------- | ---------------------- |
-| Compiled Model        | `--compile_model=True` |
-| Mixed Precision BF16  | `--dtype=bfloat16`     |
-| Gradient Accumulation | `--grad_accum_steps=8` |
-
-### Multi-GPU Training (DDP)
-
-```bash
-torchrun --standalone --nproc_per_node=2 train_gpt2.py
-```
-
-DDP logic already handled — including
-smart `require_backward_grad_sync` toggling during accumulation.
-
----
-
-## Text Generation (Inference)
-
-Example script logic:
+A tiny configuration can be used to verify the architecture without training GPT-2:
 
 ```python
-model = GPT2().from_checkpoint("out/out_ckpt.pt")
-print(model.generate("Hello world,"))
+import torch
+
+from gpt2_reproduced import GPT, GPTConfig
+
+config = GPTConfig(
+    block_size=16,
+    vocab_size=100,
+    n_layer=2,
+    n_head=2,
+    n_embd=32,
+)
+
+model = GPT(config)
+
+x = torch.randint(0, 100, (2, 8))
+logits, loss = model(x, x)
+
+print(logits.shape)
+print(loss)
 ```
 
-> Use your trained model for **interactive generation demos**!
+This is the type of configuration used by the automated test suite.
 
----
+## Data preprocessing
 
-## Validation & Debugging
+`data/prepare_fineweb.py` prepares FineWeb-Edu for GPT-style training by:
 
-| Check                | Expected Value                         |
-| -------------------- | -------------------------------------- |
-| Initial Loss         | ~10.8                                  |
-| FP16 instability?    | BF16 fixes it                          |
-| Exploding gradients? | `grad_clip=1.0` included               |
-| Bad generalization?  | Weight decay only on **2D parameters** |
+1. reading FineWeb-Edu documents;
+2. tokenizing text with GPT-2 BPE;
+3. inserting the GPT-2 end-of-text token;
+4. storing token IDs as `uint16`;
+5. splitting the stream into large NumPy shards.
 
----
+The resulting files follow names such as:
 
+```text
+edufineweb_train_000001.npy
+edufineweb_train_000002.npy
+...
+edufineweb_val_000000.npy
+```
 
-## Future Work Ideas
+The published Kaggle corpus contains 99 training shards and one validation shard.
 
-* ✨ Extend to GPT-2 Medium/XL
-* 🧩 Add LoRA for cheap fine-tuning
-* 📈 Integrate WandB logging
-* 🌐 Train with rotary embeddings & sliding attention
-* 💬 Fine-tune on dialog datasets for chatbot usage
+## Training
 
----
+The training entry point is:
 
-## Acknowledgments
+```bash
+python -m training.train_gpt2
+```
 
-* **Andrej Karpathy** — nanoGPT architecture & awesome educational resources
-* **OpenAI Authors** — GPT-2 architecture & original weights
-* **Hugging Face** — FineWeb-Edu dataset + tokenizer tooling
+The default configuration represents a **full-scale training schedule** and is computationally expensive.
 
----
+Do not run it accidentally expecting a quick demo.
+
+The script supports:
+
+- multi-GPU DDP
+- gradient accumulation
+- mixed precision
+- AdamW
+- gradient clipping
+- warmup + cosine LR decay
+- validation
+- checkpoint saving/resuming
+- early stopping
+- optional Weights & Biases logging
+
+The default configuration starts **from scratch**. To resume a run, explicitly configure `init_from="resume"` and provide a valid checkpoint path.
+
+## Evaluation
+
+HellaSwag utilities are located in:
+
+```text
+evaluation/hellaswag.py
+```
+
+The training pipeline also contains integrated HellaSwag evaluation suitable for the custom GPT implementation.
+
+No HellaSwag score is claimed here because this repository does not currently publish a fully trained checkpoint.
+
+## Tests
+
+The automated tests use tiny model configurations and therefore do **not** train GPT-2 or require the FineWeb-Edu corpus.
+
+Run:
+
+```bash
+pytest -v
+```
+
+GitHub Actions performs these checks automatically.
+
+## What this repository does not claim
+
+This repository currently does **not** provide:
+
+- a fully trained GPT-2 reproduction checkpoint;
+- benchmark parity with OpenAI GPT-2;
+- a completed 600,000-step FineWeb-Edu training run;
+- benchmark scores from a nonexistent trained checkpoint.
+
+The purpose is to provide a transparent and reproducible implementation of the architecture, data pipeline, and training infrastructure.
+
+## Related Kaggle resources
+
+### FineWeb-Edu token dataset
+
+**FineWeb-Edu | 9.95B GPT-2 Token Shards**
+
+https://www.kaggle.com/datasets/namanchanana/fineweb
+
+### Dataset exploration notebook
+
+**FineWeb-Edu 9.95B | GPT-2 Token Shard Explorer**
+
+The companion Kaggle notebook demonstrates shard auditing, GPT-2 decoding, EOS boundaries, memory mapping, causal sequence construction, and PyTorch batching without performing model training.
+
+## Attribution
+
+### GPT-2
+
+Radford et al., *Language Models are Unsupervised Multitask Learners*.
+
+https://openai.com/research/better-language-models
+
+### FineWeb / FineWeb-Edu
+
+The training corpus is derived from **FineWeb-Edu**, released by the Hugging Face FineWeb team and ultimately sourced from Common Crawl.
+
+https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu
+
+FineWeb paper:
+
+https://arxiv.org/abs/2406.17557
+
+### Educational inspiration
+
+The implementation and training workflow were influenced by Andrej Karpathy's educational GPT and nanoGPT work.
+
+https://github.com/karpathy/nanoGPT
 
 ## License
 
-MIT — free to use, modify, and build upon.
+Repository source code is released under the **MIT License**.
+
+FineWeb-Edu and other third-party datasets, libraries, and resources remain subject to their respective licenses and terms.
+
+See [NOTICE.md](NOTICE.md) for additional attribution information.
+
+## Citation
+
+Citation metadata is available in [`CITATION.cff`](CITATION.cff).

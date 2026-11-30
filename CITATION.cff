@@ -1,14 +1,23 @@
 cff-version: 1.2.0
-message: "If you use this reproduction in your work, please cite it as below."
+message: "If you use GPT-2 Reproduced in your work, please cite it using this metadata."
+
+title: "GPT-2 Reproduced"
+type: software
+
 authors:
   - family-names: "Chanana"
     given-names: "Naman"
-title: "GPT-2 Reproduced"
-abstract: "A from-scratch reproduction of GPT-2 (124M) in PyTorch, trained on FineWeb-Edu with modern training optimizations."
-date-released: 2026-11-19
+
+abstract: "An educational PyTorch implementation of the GPT-2 124M architecture with FineWeb-Edu preprocessing, distributed-training infrastructure, and evaluation utilities."
+
+version: 1.0.0
+date-released: 2026-11-30
+
 url: "https://github.com/Rishy-09/GPT_2_Reproduced"
 repository-code: "https://github.com/Rishy-09/GPT_2_Reproduced"
+
 license: MIT
+
 keywords:
   - GPT-2
   - transformer
@@ -16,3 +25,4 @@ keywords:
   - PyTorch
   - FineWeb-Edu
   - distributed training
+  - language-model pretraining
